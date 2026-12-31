@@ -1,0 +1,52 @@
+.placeholder-stage {
+    min-height: 100vh;
+    padding: 120px clamp(1.25rem, 4vw, 3.25rem) 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--placeholder-bg);
+    color: #FFFFFF;
+    transition: background 0.35s ease;
+}
+
+.placeholder-card {
+    max-width: 520px;
+    width: 100%;
+    padding: 2.75rem 2.5rem;
+    border-radius: 28px;
+    background: var(--placeholder-card-bg);
+    border: 1px solid var(--placeholder-card-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    text-align: center;
+    animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.placeholder-pill {
+    display: inline-block;
+    padding: 0.3rem 0.78rem;
+    border-radius: 999px;
+    background: var(--placeholder-pill-bg);
+    border: 1px solid var(--placeholder-pill-border);
+    color: var(--placeholder-pill-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 1.15rem;
+}
+
+.placeholder-card h1 {
+    margin: 0 0 0.7rem;
+    font-size: 2.1rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+}
+
+.placeholder-card p {
+    margin: 0 0 1.8rem;
+    color: var(--placeholder-muted);
+    line-height: 1.6;
+    font-size: 0.95rem;
+}

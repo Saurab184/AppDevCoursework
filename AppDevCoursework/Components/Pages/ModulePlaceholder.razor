@@ -1,0 +1,46 @@
+@page "/subjects"
+@page "/records"
+@page "/reports"
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+@if (Auth.IsAuthenticated)
+{
+    <section class="placeholder-stage">
+        <div class="placeholder-card">
+            <span class="placeholder-pill">Planned Module</span>
+            <h1>@GetTitle()</h1>
+            <p>@GetDescription()</p>
+            <a class="pill-btn pill-btn-peach" href="/">Back to home</a>
+        </div>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Auth.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+
+    private string CurrentSegment =>
+        new Uri(Navigation.Uri).AbsolutePath.Trim('/').ToLowerInvariant();
+
+    private string GetTitle() => CurrentSegment switch
+    {
+        "subjects" => "Subjects",
+        "records" => "Assessment Records",
+        "reports" => "Analytics & Reports",
+        _ => "Module"
+    };
+
+    private string GetDescription() => CurrentSegment switch
+    {
+        "subjects" => "Manage subjects with configurable assessment components, maximum marks, and weightings.",
+        "records" => "Record coursework, practical exam, group work, and unseen exam marks with automatic grade calculation.",
+        "reports" => "View performance analytics, grade distributions, at-risk learners, and export PDF reports.",
+        _ => "This module is ready for upcoming implementation."
+    };
+}

@@ -1,0 +1,71 @@
+﻿@page "/"
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+@if (Auth.IsAuthenticated)
+{
+    <section class="hero">
+        <!-- Layered atmospheric palette art matching the reference mood -->
+        <div class="hero-backdrop" aria-hidden="true">
+            <div class="glow glow-sun"></div>
+            <div class="glow glow-lavender"></div>
+            <div class="glow glow-blush"></div>
+            <div class="arc arc-outer"></div>
+            <div class="arc arc-inner"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-top-left">
+                <p class="hero-kicker">Welcome back, @Auth.CurrentUser?.DisplayName</p>
+                <h1 class="hero-title">
+                    Assessments made clear.<br />
+                    Grades, without the clutter.
+                </h1>
+                <p class="hero-subtitle">
+                    Organize students, weighted coursework, exams, and semester performance
+                    inside one calm, local workspace built for teachers.
+                </p>
+                <div class="hero-cta-row">
+                    <a class="pill-btn pill-btn-peach" href="records">Start grading</a>
+                    <a class="pill-btn pill-btn-glass" href="students">Explore students</a>
+                </div>
+            </div>
+
+            <div class="hero-display-wrap" aria-hidden="true">
+                <div class="hero-display-text">Grades, refined.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="overview-strip">
+        <div class="overview-inner">
+            <article class="overview-card">
+                <span class="overview-index">01</span>
+                <h2>Student Records</h2>
+                <p>Register students across programmes, semesters, and classes with instant search and filtering.</p>
+            </article>
+
+            <article class="overview-card">
+                <span class="overview-index">02</span>
+                <h2>Weighted Assessments</h2>
+                <p>Manage coursework, practical exams, group work, and unseen exams with automatic GPA calculation.</p>
+            </article>
+
+            <article class="overview-card">
+                <span class="overview-index">03</span>
+                <h2>Insights &amp; PDF Reports</h2>
+                <p>Monitor class averages, grade distributions, at-risk learners, and export clean local PDF reports.</p>
+            </article>
+        </div>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Auth.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+}

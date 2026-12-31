@@ -1,0 +1,764 @@
+@page "/students"
+@implements IDisposable
+@inject AuthService Auth
+@inject StudentService StudentSvc
+@inject GradingService Grading
+@inject NavigationManager Navigation
+
+@if (Auth.IsAuthenticated)
+{
+    <section class="students-page">
+        <div class="students-container">
+            <!-- Header & Add / Edit Toolbar -->
+            <header class="page-header">
+                <div class="header-copy">
+                    <div class="title-row">
+                        <h1>Students</h1>
+                        <span class="count-pill">@FilteredStudents.Count @(FilteredStudents.Count == 1 ? "record" : "records")</span>
+                    </div>
+                    <p>Register students, organize courses and semesters, and track weighted marks and grades.</p>
+                </div>
+
+                <div class="header-actions">
+                    <button type="button" class="pill-btn pill-btn-peach" @onclick="OpenAddModal">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Add Student</span>
+                    </button>
+
+                    <button type="button"
+                            class="pill-btn btn-secondary"
+                            disabled="@(_selectedStudentId is null)"
+                            title="@(_selectedStudentId is null ? "Select a student row to edit" : "Edit selected student")"
+                            @onclick="EditSelectedStudent">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                        <span>Edit</span>
+                    </button>
+
+                    @if (_selectedStudentId is not null)
+                    {
+                        <button type="button" class="pill-btn btn-danger" @onclick="RequestDeleteSelected">
+                            <span>Delete</span>
+                        </button>
+                    }
+                </div>
+            </header>
+
+            @if (!string.IsNullOrEmpty(_toastMessage))
+            {
+                <div class="toast-banner" role="status">
+                    <span>@_toastMessage</span>
+                    <button type="button" class="toast-dismiss" @onclick="() => _toastMessage = null" aria-label="Dismiss">&times;</button>
+                </div>
+            }
+
+            <!-- Quick Overview Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-label">Total Students</span>
+                    <strong class="stat-value">@_allStudents.Count</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Average Score</span>
+                    <strong class="stat-value">@ClassAverageDisplay</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Need Support</span>
+                    <strong class="stat-value stat-warn">@SupportCount</strong>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="toolbar-card">
+                <div class="search-field">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                    </svg>
+                    <input type="search"
+                           placeholder="Filter by name, ID, email, or programme..."
+                           @bind="_searchTerm"
+                           @bind:event="oninput" />
+                </div>
+
+                <div class="filter-group">
+                    <select @bind="_programmeFilter" aria-label="Filter by programme">
+                        <option value="">All Programmes</option>
+                        @foreach (var prog in AvailableProgrammes)
+                        {
+                            <option value="@prog">@prog</option>
+                        }
+                    </select>
+
+                    <select @bind="_semesterFilter" aria-label="Filter by semester">
+                        <option value="">All Semesters</option>
+                        @foreach (var sem in AvailableSemesters)
+                        {
+                            <option value="@sem">@sem</option>
+                        }
+                    </select>
+
+                    <select @bind="_gradeFilter" aria-label="Filter by grade">
+                        <option value="">All Grades</option>
+                        @foreach (var band in Grading.Bands)
+                        {
+                            <option value="@band.Grade">@band.Grade</option>
+                        }
+                    </select>
+
+                    @if (HasActiveFilters)
+                    {
+                        <button type="button" class="clear-filters-btn" @onclick="ClearFilters">Clear</button>
+                    }
+                </div>
+            </div>
+
+            <!-- Students Table -->
+            <div class="table-card">
+                @if (FilteredStudents.Count == 0)
+                {
+                    <div class="empty-state">
+                        <h2>No students found</h2>
+                        <p>Try adjusting your search or filters, or add a new student record.</p>
+                        <button type="button" class="pill-btn pill-btn-peach" @onclick="OpenAddModal">Add Student</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="students-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Student ID</th>
+                                    <th>Programme</th>
+                                    <th>Semester</th>
+                                    <th>Courses</th>
+                                    <th>Score</th>
+                                    <th>Grade</th>
+                                    <th>GPA</th>
+                                    <th>Status</th>
+                                    <th class="col-actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in FilteredStudents)
+                                {
+                                    var summary = Grading.CalculateStudentOverall(student);
+                                    var isSelected = string.Equals(_selectedStudentId, student.StudentId, StringComparison.OrdinalIgnoreCase);
+
+                                    <tr class="@(isSelected ? "selected" : "")"
+                                        @onclick="() => SelectStudent(student.StudentId)"
+                                        @ondblclick="() => OpenEditModal(student)">
+                                        <td>
+                                            <div class="student-cell">
+                                                <span class="avatar">@student.Initials</span>
+                                                <div class="student-meta">
+                                                    <strong>@student.FullName</strong>
+                                                    <span>@(string.IsNullOrWhiteSpace(student.Email) ? student.PhoneNumber : student.Email)</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="id-chip">@student.StudentId</span></td>
+                                        <td>
+                                            <div class="prog-cell">
+                                                <span>@student.Programme</span>
+                                                <small>@student.ClassName</small>
+                                            </div>
+                                        </td>
+                                        <td>@student.Semester</td>
+                                        <td>
+                                            <span class="course-count">
+                                                @student.Assessments.Count @(student.Assessments.Count == 1 ? "course" : "courses")
+                                            </span>
+                                        </td>
+                                        <td class="num-cell">@(student.Assessments.Count > 0 ? $"{summary.Percentage:0.0}%" : "—")</td>
+                                        <td>
+                                            <span class="grade-pill @(summary.IsPass ? "grade-pass" : "grade-fail")">@summary.Grade</span>
+                                        </td>
+                                        <td class="num-cell">@(student.Assessments.Count > 0 ? $"{summary.GradePoint:0.0}" : "—")</td>
+                                        <td>
+                                            <span class="status-pill @(student.IsActive ? "status-pass" : "status-fail")">
+                                                @(student.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                        <td class="col-actions" @onclick:stopPropagation="true">
+                                            <button type="button"
+                                                    class="row-edit-btn"
+                                                    title="Edit @student.FullName"
+                                                    aria-label="Edit @student.FullName"
+                                                    @onclick="() => OpenEditModal(student)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Delete Confirmation Modal -->
+    @if (_confirmDeleteStudent is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="confirm-dialog" role="alertdialog" aria-modal="true">
+                <h2>Delete student record?</h2>
+                <p>
+                    This will permanently remove <strong>@_confirmDeleteStudent.FullName</strong>
+                    (<code>@_confirmDeleteStudent.StudentId</code>) and all of their assessment records.
+                </p>
+                <div class="confirm-actions">
+                    <button type="button" class="pill-btn btn-secondary" @onclick="() => _confirmDeleteStudent = null">Cancel</button>
+                    <button type="button" class="pill-btn btn-danger-solid" @onclick="ConfirmDelete">Delete</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Add / Edit Student Modal -->
+    @if (_modalOpen)
+    {
+        <div class="modal-backdrop">
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+                <header class="modal-header">
+                    <div>
+                        <h2 id="student-modal-title">@(_isEditing ? "Edit Student" : "Add Student")</h2>
+                        <p>@(_isEditing ? "Update personal details, courses, marks, and grades." : "Enter student details below, followed by courses and assessment marks.")</p>
+                    </div>
+                    <button type="button" class="modal-close-btn" @onclick="CloseModal" aria-label="Close">&times;</button>
+                </header>
+
+                <div class="modal-body">
+                    @if (!string.IsNullOrEmpty(_formError))
+                    {
+                        <div class="form-error" role="alert">@_formError</div>
+                    }
+
+                    <!-- Section 1: Student Details -->
+                    <section class="form-section">
+                        <div class="section-heading">
+                            <span class="section-num">1</span>
+                            <h3>Student Details</h3>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="student-id">Student ID <span class="req">*</span></label>
+                                <input id="student-id"
+                                       type="text"
+                                       placeholder="e.g. NP01CP4A260005"
+                                       @bind="_draft.StudentId" />
+                            </div>
+
+                            <div class="field">
+                                <label for="student-status">Status</label>
+                                <select id="student-status"
+                                        value="@(_draft.IsActive ? "active" : "inactive")"
+                                        @onchange="OnStatusChanged">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="first-name">First Name <span class="req">*</span></label>
+                                <input id="first-name"
+                                       type="text"
+                                       placeholder="First name"
+                                       @bind="_draft.FirstName" />
+                            </div>
+
+                            <div class="field">
+                                <label for="last-name">Last Name <span class="req">*</span></label>
+                                <input id="last-name"
+                                       type="text"
+                                       placeholder="Last name"
+                                       @bind="_draft.LastName" />
+                            </div>
+
+                            <div class="field">
+                                <label for="email">Email Address</label>
+                                <input id="email"
+                                       type="email"
+                                       placeholder="student@college.edu"
+                                       @bind="_draft.Email" />
+                            </div>
+
+                            <div class="field">
+                                <label for="phone">Phone Number</label>
+                                <input id="phone"
+                                       type="tel"
+                                       placeholder="+977 98XXXXXXXX"
+                                       @bind="_draft.PhoneNumber" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: Academic Organization -->
+                    <section class="form-section">
+                        <div class="section-heading">
+                            <span class="section-num">2</span>
+                            <h3>Programme &amp; Class</h3>
+                        </div>
+
+                        <div class="form-grid cols-3">
+                            <div class="field">
+                                <label for="programme">Programme</label>
+                                <input id="programme"
+                                       list="programme-options"
+                                       placeholder="BSc Computing"
+                                       @bind="_draft.Programme" />
+                                <datalist id="programme-options">
+                                    @foreach (var prog in StudentSvc.DefaultProgrammes)
+                                    {
+                                        <option value="@prog"></option>
+                                    }
+                                </datalist>
+                            </div>
+
+                            <div class="field">
+                                <label for="semester">Semester</label>
+                                <select id="semester" @bind="_draft.Semester">
+                                    @foreach (var sem in StudentSvc.DefaultSemesters)
+                                    {
+                                        <option value="@sem">@sem</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="class-name">Class / Section</label>
+                                <input id="class-name"
+                                       type="text"
+                                       placeholder="e.g. L4C1"
+                                       @bind="_draft.ClassName" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 3: Courses, Marks & Auto-Calculated Grades -->
+                    <section class="form-section">
+                        <div class="section-heading-row">
+                            <div class="section-heading">
+                                <span class="section-num">3</span>
+                                <h3>Courses, Marks &amp; Grades</h3>
+                            </div>
+                            <button type="button" class="add-course-btn" @onclick="AddCourseRow">+ Add Course</button>
+                        </div>
+
+                        <datalist id="subject-options">
+                            @foreach (var subj in StudentSvc.DefaultSubjects)
+                            {
+                                <option value="@subj"></option>
+                            }
+                        </datalist>
+
+                        <div class="courses-stack">
+                            @for (var i = 0; i < _draft.Assessments.Count; i++)
+                            {
+                                var assessment = _draft.Assessments[i];
+                                var summary = Grading.CalculateAssessment(assessment);
+                                var showWeights = _expandedWeightIds.Contains(assessment.Id);
+
+                                <div class="course-card" @key="assessment.Id">
+                                    <div class="course-card-top">
+                                        <div class="field course-name-field">
+                                            <label>Subject / Course</label>
+                                            <input list="subject-options"
+                                                   placeholder="e.g. Application Development"
+                                                   @bind="assessment.SubjectName" />
+                                        </div>
+
+                                        <div class="course-actions-mini">
+                                            <button type="button"
+                                                    class="mini-link-btn"
+                                                    @onclick="() => ToggleWeights(assessment.Id)">
+                                                @(showWeights ? "Hide weights" : "Weights & max")
+                                            </button>
+
+                                            @if (_draft.Assessments.Count > 1)
+                                            {
+                                                <button type="button"
+                                                        class="mini-remove-btn"
+                                                        title="Remove course"
+                                                        @onclick="() => RemoveCourseRow(assessment.Id)">
+                                                    Remove
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="marks-grid">
+                                        <div class="field">
+                                            <label>Coursework <small>/ @assessment.CourseworkMax</small></label>
+                                            <input type="number" step="0.5" min="0" max="@assessment.CourseworkMax"
+                                                   @bind="assessment.Coursework" @bind:event="oninput" />
+                                        </div>
+
+                                        <div class="field">
+                                            <label>Practical Exam <small>/ @assessment.PracticalExamMax</small></label>
+                                            <input type="number" step="0.5" min="0" max="@assessment.PracticalExamMax"
+                                                   @bind="assessment.PracticalExam" @bind:event="oninput" />
+                                        </div>
+
+                                        <div class="field">
+                                            <label>Group Coursework <small>/ @assessment.GroupCourseworkMax</small></label>
+                                            <input type="number" step="0.5" min="0" max="@assessment.GroupCourseworkMax"
+                                                   @bind="assessment.GroupCoursework" @bind:event="oninput" />
+                                        </div>
+
+                                        <div class="field">
+                                            <label>Unseen Exam <small>/ @assessment.UnseenExamMax</small></label>
+                                            <input type="number" step="0.5" min="0" max="@assessment.UnseenExamMax"
+                                                   @bind="assessment.UnseenExam" @bind:event="oninput" />
+                                        </div>
+                                    </div>
+
+                                    @if (showWeights)
+                                    {
+                                        <div class="weights-panel">
+                                            <div class="weights-grid">
+                                                <div class="field compact">
+                                                    <label>CW Max / Weight %</label>
+                                                    <div class="pair-input">
+                                                        <input type="number" min="1" @bind="assessment.CourseworkMax" @bind:event="oninput" />
+                                                        <input type="number" min="0" max="100" @bind="assessment.CourseworkWeight" @bind:event="oninput" />
+                                                    </div>
+                                                </div>
+                                                <div class="field compact">
+                                                    <label>PR Max / Weight %</label>
+                                                    <div class="pair-input">
+                                                        <input type="number" min="1" @bind="assessment.PracticalExamMax" @bind:event="oninput" />
+                                                        <input type="number" min="0" max="100" @bind="assessment.PracticalExamWeight" @bind:event="oninput" />
+                                                    </div>
+                                                </div>
+                                                <div class="field compact">
+                                                    <label>GC Max / Weight %</label>
+                                                    <div class="pair-input">
+                                                        <input type="number" min="1" @bind="assessment.GroupCourseworkMax" @bind:event="oninput" />
+                                                        <input type="number" min="0" max="100" @bind="assessment.GroupCourseworkWeight" @bind:event="oninput" />
+                                                    </div>
+                                                </div>
+                                                <div class="field compact">
+                                                    <label>UE Max / Weight %</label>
+                                                    <div class="pair-input">
+                                                        <input type="number" min="1" @bind="assessment.UnseenExamMax" @bind:event="oninput" />
+                                                        <input type="number" min="0" max="100" @bind="assessment.UnseenExamWeight" @bind:event="oninput" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <div class="calc-strip">
+                                        <span>Total <strong>@summary.TotalMarks / @summary.MaxTotalMarks</strong></span>
+                                        <span>Weighted <strong>@summary.Percentage.ToString("0.0")%</strong></span>
+                                        <span>Grade <strong class="@(summary.IsPass ? "txt-pass" : "txt-fail")">@summary.Grade</strong></span>
+                                        <span>GPA <strong>@summary.GradePoint.ToString("0.0")</strong></span>
+                                        <span class="status-pill @(summary.IsPass ? "status-pass" : "status-fail")">@summary.StatusLabel</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                </div>
+
+                <footer class="modal-footer">
+                    @{
+                        var overall = Grading.CalculateStudentOverall(_draft);
+                    }
+                    <div class="overall-preview">
+                        <span>Overall</span>
+                        <strong>@overall.Percentage.ToString("0.0")%</strong>
+                        <span class="grade-pill @(overall.IsPass ? "grade-pass" : "grade-fail")">@overall.Grade</span>
+                        <span>GPA <strong>@overall.GradePoint.ToString("0.0")</strong></span>
+                    </div>
+
+                    <div class="modal-footer-actions">
+                        <button type="button" class="pill-btn btn-secondary" @onclick="CloseModal">Cancel</button>
+                        <button type="button" class="pill-btn pill-btn-peach" @onclick="SaveStudent">
+                            @(_isEditing ? "Save Changes" : "Save Student")
+                        </button>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? QueryFromNav { get; set; }
+
+    private List<StudentRecord> _allStudents = [];
+    private string? _selectedStudentId;
+    private string _searchTerm = string.Empty;
+    private string _programmeFilter = string.Empty;
+    private string _semesterFilter = string.Empty;
+    private string _gradeFilter = string.Empty;
+
+    private bool _modalOpen;
+    private bool _isEditing;
+    private string? _editingOriginalId;
+    private StudentRecord _draft = new();
+    private string? _formError;
+    private string? _toastMessage;
+    private StudentRecord? _confirmDeleteStudent;
+    private readonly HashSet<Guid> _expandedWeightIds = [];
+
+    protected override void OnInitialized()
+    {
+        if (!Auth.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+            return;
+        }
+
+        StudentSvc.StudentsChanged += OnStudentsChanged;
+        ReloadStudents();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(QueryFromNav))
+        {
+            _searchTerm = QueryFromNav;
+        }
+    }
+
+    private void OnStudentsChanged() => InvokeAsync(() =>
+    {
+        ReloadStudents();
+        StateHasChanged();
+    });
+
+    private void ReloadStudents()
+    {
+        _allStudents = StudentSvc.GetAll().ToList();
+
+        if (_selectedStudentId is not null &&
+            !_allStudents.Any(s => string.Equals(s.StudentId, _selectedStudentId, StringComparison.OrdinalIgnoreCase)))
+        {
+            _selectedStudentId = null;
+        }
+    }
+
+    private IReadOnlyList<string> AvailableProgrammes => _allStudents
+        .Select(s => s.Programme)
+        .Concat(StudentSvc.DefaultProgrammes)
+        .Where(p => !string.IsNullOrWhiteSpace(p))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(p => p)
+        .ToList();
+
+    private IReadOnlyList<string> AvailableSemesters => _allStudents
+        .Select(s => s.Semester)
+        .Concat(StudentSvc.DefaultSemesters)
+        .Where(s => !string.IsNullOrWhiteSpace(s))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(s => s)
+        .ToList();
+
+    private bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(_searchTerm) ||
+        !string.IsNullOrWhiteSpace(_programmeFilter) ||
+        !string.IsNullOrWhiteSpace(_semesterFilter) ||
+        !string.IsNullOrWhiteSpace(_gradeFilter);
+
+    private List<StudentRecord> FilteredStudents
+    {
+        get
+        {
+            IEnumerable<StudentRecord> query = _allStudents;
+
+            if (!string.IsNullOrWhiteSpace(_searchTerm))
+            {
+                var term = _searchTerm.Trim();
+                query = query.Where(s =>
+                    s.StudentId.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.PhoneNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.Programme.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.ClassName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    s.Assessments.Any(a => a.SubjectName.Contains(term, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(_programmeFilter))
+                query = query.Where(s => string.Equals(s.Programme, _programmeFilter, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(_semesterFilter))
+                query = query.Where(s => string.Equals(s.Semester, _semesterFilter, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(_gradeFilter))
+                query = query.Where(s => string.Equals(Grading.CalculateStudentOverall(s).Grade, _gradeFilter, StringComparison.OrdinalIgnoreCase));
+
+            return query.ToList();
+        }
+    }
+
+    private string ClassAverageDisplay
+    {
+        get
+        {
+            var graded = _allStudents.Where(s => s.Assessments.Count > 0).ToList();
+            if (graded.Count == 0) return "—";
+            return $"{graded.Average(s => Grading.CalculateStudentOverall(s).Percentage):0.0}%";
+        }
+    }
+
+    private int SupportCount => _allStudents
+        .Count(s => s.Assessments.Count > 0 && !Grading.CalculateStudentOverall(s).IsPass);
+
+    private void ClearFilters()
+    {
+        _searchTerm = string.Empty;
+        _programmeFilter = string.Empty;
+        _semesterFilter = string.Empty;
+        _gradeFilter = string.Empty;
+    }
+
+    private void SelectStudent(string studentId)
+    {
+        _selectedStudentId = studentId;
+    }
+
+    private void OpenAddModal()
+    {
+        _isEditing = false;
+        _editingOriginalId = null;
+        _formError = null;
+        _expandedWeightIds.Clear();
+        _draft = new StudentRecord
+        {
+            Programme = StudentSvc.DefaultProgrammes[0],
+            Semester = StudentSvc.DefaultSemesters[0],
+            ClassName = "L4C1",
+            Assessments =
+            [
+                new SubjectAssessment { SubjectName = StudentSvc.DefaultSubjects[0] }
+            ]
+        };
+        _modalOpen = true;
+    }
+
+    private void EditSelectedStudent()
+    {
+        if (_selectedStudentId is null) return;
+        var match = _allStudents.FirstOrDefault(s =>
+            string.Equals(s.StudentId, _selectedStudentId, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            OpenEditModal(match);
+        }
+    }
+
+    private void OpenEditModal(StudentRecord student)
+    {
+        _selectedStudentId = student.StudentId;
+        _isEditing = true;
+        _editingOriginalId = student.StudentId;
+        _formError = null;
+        _expandedWeightIds.Clear();
+        _draft = student.Clone();
+
+        if (_draft.Assessments.Count == 0)
+        {
+            _draft.Assessments.Add(new SubjectAssessment { SubjectName = StudentSvc.DefaultSubjects[0] });
+        }
+
+        _modalOpen = true;
+    }
+
+    private void CloseModal()
+    {
+        _modalOpen = false;
+        _formError = null;
+    }
+
+    private void AddCourseRow()
+    {
+        var used = _draft.Assessments.Select(a => a.SubjectName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var nextSubject = StudentSvc.DefaultSubjects.FirstOrDefault(s => !used.Contains(s)) ?? string.Empty;
+
+        _draft.Assessments.Add(new SubjectAssessment { SubjectName = nextSubject });
+    }
+
+    private void RemoveCourseRow(Guid assessmentId)
+    {
+        if (_draft.Assessments.Count <= 1) return;
+        _draft.Assessments.RemoveAll(a => a.Id == assessmentId);
+        _expandedWeightIds.Remove(assessmentId);
+    }
+
+    private void ToggleWeights(Guid assessmentId)
+    {
+        if (!_expandedWeightIds.Add(assessmentId))
+        {
+            _expandedWeightIds.Remove(assessmentId);
+        }
+    }
+
+    private void OnStatusChanged(ChangeEventArgs e)
+    {
+        _draft.IsActive = !string.Equals(e.Value?.ToString(), "inactive", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SaveStudent()
+    {
+        _formError = null;
+
+        var result = _isEditing && _editingOriginalId is not null
+            ? StudentSvc.Update(_editingOriginalId, _draft)
+            : StudentSvc.Add(_draft);
+
+        if (!result.Success)
+        {
+            _formError = result.Error;
+            return;
+        }
+
+        var savedName = $"{_draft.FirstName} {_draft.LastName}".Trim();
+        _selectedStudentId = _draft.StudentId.Trim();
+        _toastMessage = _isEditing
+            ? $"Updated {savedName}'s record."
+            : $"Added {savedName} ({_selectedStudentId}).";
+        _modalOpen = false;
+    }
+
+    private void RequestDeleteSelected()
+    {
+        if (_selectedStudentId is null) return;
+        _confirmDeleteStudent = _allStudents.FirstOrDefault(s =>
+            string.Equals(s.StudentId, _selectedStudentId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void ConfirmDelete()
+    {
+        if (_confirmDeleteStudent is null) return;
+        var name = _confirmDeleteStudent.FullName;
+        if (StudentSvc.Delete(_confirmDeleteStudent.StudentId))
+        {
+            _selectedStudentId = null;
+            _toastMessage = $"Deleted {name}.";
+        }
+        _confirmDeleteStudent = null;
+    }
+
+    public void Dispose()
+    {
+        StudentSvc.StudentsChanged -= OnStudentsChanged;
+    }
+}

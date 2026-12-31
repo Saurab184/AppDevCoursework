@@ -1,0 +1,204 @@
+﻿@implements IDisposable
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+@if (_searchOpen)
+{
+    <div class="search-backdrop" @onclick="CloseSearch" aria-hidden="true"></div>
+}
+
+<header class="top-nav @(_searchOpen ? "search-active" : "")">
+    <div class="nav-inner">
+        <!-- Left: Brand (always visible) -->
+        <a class="nav-brand" href="/">
+            <AppDevCoursework.Components.Shared.BrandMark Size="24" />
+            <span>Gradewell</span>
+        </a>
+
+        <!-- Center: Nav links + Search pill after Reports -->
+        <div class="nav-center">
+            <nav class="nav-links @(_mobileOpen ? "open" : "")" aria-label="Primary navigation">
+                <NavLink class="nav-link-item" href="" Match="NavLinkMatch.All" @onclick="CloseMobile">Dashboard</NavLink>
+                <NavLink class="nav-link-item" href="students" @onclick="CloseMobile">Students</NavLink>
+                <NavLink class="nav-link-item" href="subjects" @onclick="CloseMobile">Subjects</NavLink>
+                <NavLink class="nav-link-item" href="records" @onclick="CloseMobile">Records</NavLink>
+                <NavLink class="nav-link-item" href="reports" @onclick="CloseMobile">Reports</NavLink>
+            </nav>
+
+            <!-- Search pill right after Reports -->
+            <button type="button"
+                    class="search-trigger"
+                    aria-label="Open search"
+                    aria-expanded="@_searchOpen"
+                    @onclick="OpenSearch">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <span class="search-trigger-label">Search</span>
+            </button>
+
+            <!-- Expanded search bar covering ONLY the center nav group (Dashboard through Search pill) -->
+            <form class="search-expanded @(_searchOpen ? "open" : "")"
+                  role="search"
+                  @onsubmit="SubmitSearch"
+                  @onsubmit:preventDefault="true">
+                <svg class="search-expanded-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input @ref="_searchInput"
+                       type="search"
+                       class="search-expanded-input"
+                       placeholder="Search students, subjects, or records..."
+                       aria-label="Search students, subjects, or records"
+                       @bind="_searchQuery"
+                       @bind:event="oninput"
+                       @onkeydown="HandleSearchKeyDown" />
+                <button type="button"
+                        class="search-filter-btn @(_filterActive ? "active" : "")"
+                        title="Filters"
+                        aria-label="Toggle filters"
+                        aria-pressed="@_filterActive"
+                        @onclick="ToggleFilter">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                        <circle cx="11" cy="17" r="2" fill="currentColor" stroke="none" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right: Log out, Theme toggle, Get started (always visible) -->
+        <div class="nav-actions">
+            @if (Auth.IsAuthenticated)
+            {
+                <button type="button" class="nav-text-btn" @onclick="HandleLogout">Log out</button>
+            }
+            else
+            {
+                <a class="nav-text-btn" href="login">Log in</a>
+            }
+
+            <AppDevCoursework.Components.Shared.ThemeToggle Variant="nav" />
+
+            <a class="pill-btn pill-btn-peach nav-cta" href="students">Get started</a>
+
+            <button type="button"
+                    class="mobile-toggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="@_mobileOpen"
+                    @onclick="ToggleMobile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    @if (_mobileOpen)
+                    {
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                        <line x1="6" y1="18" x2="18" y2="6" />
+                    }
+                    else
+                    {
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                    }
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+@code {
+    private bool _mobileOpen;
+    private bool _searchOpen;
+    private bool _filterActive;
+    private bool _shouldFocusSearch;
+    private string _searchQuery = string.Empty;
+    private ElementReference _searchInput;
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += OnAuthStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_shouldFocusSearch && _searchOpen)
+        {
+            _shouldFocusSearch = false;
+            try
+            {
+                await _searchInput.FocusAsync();
+            }
+            catch
+            {
+                // Ignore if element isn't focusable during teardown.
+            }
+        }
+    }
+
+    private void OnAuthStateChanged() => InvokeAsync(StateHasChanged);
+
+    private void ToggleMobile() => _mobileOpen = !_mobileOpen;
+
+    private void CloseMobile() => _mobileOpen = false;
+
+    private void OpenSearch()
+    {
+        _mobileOpen = false;
+        _searchOpen = true;
+        _shouldFocusSearch = true;
+    }
+
+    private void CloseSearch()
+    {
+        _searchOpen = false;
+        _filterActive = false;
+        _shouldFocusSearch = false;
+        _searchQuery = string.Empty;
+    }
+
+    private void ToggleFilter()
+    {
+        _filterActive = !_filterActive;
+    }
+
+    private void HandleSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CloseSearch();
+        }
+    }
+
+    private void SubmitSearch()
+    {
+        var query = _searchQuery.Trim();
+        _searchOpen = false;
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            Navigation.NavigateTo($"/students?q={Uri.EscapeDataString(query)}");
+        }
+        else
+        {
+            Navigation.NavigateTo("/students");
+        }
+    }
+
+    private void HandleLogout()
+    {
+        _mobileOpen = false;
+        _searchOpen = false;
+        Auth.Logout();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= OnAuthStateChanged;
+    }
+}

@@ -1,0 +1,20 @@
+@inherits LayoutComponentBase
+@inject ThemeService Theme
+@inject IJSRuntime JS
+
+<div class="auth-shell">
+    @Body
+    <div class="auth-theme-corner">
+        <AppDevCoursework.Components.Shared.ThemeToggle Variant="floating" ShowLabel="true" />
+    </div>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Theme.InitializeAsync(JS);
+        }
+    }
+}

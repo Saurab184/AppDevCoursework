@@ -1,0 +1,56 @@
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.18s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    white-space: nowrap;
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+/* Compact icon pill inside the top navbar (between Log out and Get started) */
+.toggle-nav {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: var(--glass-btn-bg);
+    border: 1px solid var(--glass-btn-border);
+    color: var(--glass-btn-ink);
+}
+
+.toggle-nav:hover {
+    background: var(--glass-btn-hover);
+    border-color: var(--nav-accent);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+/* Floating corner pill on Login / NotFound pages */
+.toggle-floating {
+    height: 38px;
+    padding: 0 0.95rem 0 0.78rem;
+    background: var(--toggle-login-bg);
+    border: 1px solid var(--toggle-login-border);
+    color: var(--toggle-login-ink);
+    font-size: 0.8rem;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    box-shadow: 0 8px 24px rgba(18, 12, 36, 0.16);
+}
+
+.toggle-floating:hover {
+    background: var(--toggle-login-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(18, 12, 36, 0.24);
+}
+
+.toggle-label {
+    line-height: 1;
+}

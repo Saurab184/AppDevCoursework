@@ -1,0 +1,357 @@
+.search-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: transparent;
+}
+
+.top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    height: 76px;
+    padding: 0 clamp(1.25rem, 4vw, 3.25rem);
+    display: flex;
+    align-items: center;
+    background: var(--nav-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.28s ease;
+}
+
+.nav-inner {
+    position: relative;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    height: 44px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 1.18rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    transition: opacity 0.2s ease;
+}
+
+.nav-brand:hover {
+    opacity: 0.88;
+}
+
+/* Center container: strictly centered between brand and right actions */
+.nav-center {
+    position: relative;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.1rem, 2.2vw, 2rem);
+    height: 40px;
+}
+
+.nav-links,
+.search-trigger {
+    transition: opacity 0.22s ease, transform 0.24s ease, visibility 0.22s ease;
+}
+
+.top-nav.search-active .nav-links,
+.top-nav.search-active .search-trigger {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.97);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 2.4vw, 2.2rem);
+}
+
+.nav-links ::deep .nav-link-item {
+    position: relative;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.86rem;
+    font-weight: 480;
+    letter-spacing: -0.005em;
+    padding: 0.35rem 0;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-links ::deep .nav-link-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background: var(--nav-accent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.22s ease, background-color 0.25s ease;
+    border-radius: 999px;
+}
+
+.nav-links ::deep .nav-link-item:hover,
+.nav-links ::deep .nav-link-item.active {
+    color: #FFFFFF;
+}
+
+.nav-links ::deep .nav-link-item.active::after,
+.nav-links ::deep .nav-link-item:hover::after {
+    transform: scaleX(1);
+}
+
+/* Search trigger pill right after Reports */
+.search-trigger {
+    width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-btn-border);
+    background: var(--glass-btn-bg);
+    color: var(--glass-btn-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition:
+        width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        gap 0.24s ease,
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+    white-space: nowrap;
+}
+
+.search-icon {
+    flex-shrink: 0;
+}
+
+.search-trigger-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.2s ease, max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.search-trigger:hover {
+    width: 102px;
+    padding: 0 13px 0 11px;
+    gap: 0.45rem;
+    background: var(--glass-btn-hover);
+    border-color: var(--nav-accent);
+    color: #FFFFFF;
+}
+
+.search-trigger:hover .search-trigger-label {
+    opacity: 0.92;
+    max-width: 58px;
+}
+
+.search-trigger:active {
+    transform: scale(0.96);
+}
+
+/* Expanded search bar constrained strictly to the center nav group (never past Dashboard) */
+.search-expanded {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 25;
+    height: 40px;
+    width: 34px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 0.35rem 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-btn-border);
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 12px 32px rgba(12, 8, 28, 0.24);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        visibility 0.2s ease,
+        border-color 0.24s ease;
+}
+
+.search-expanded.open {
+    width: 100%;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    border-color: var(--nav-accent);
+}
+
+.search-expanded-icon {
+    flex-shrink: 0;
+    color: var(--nav-accent);
+}
+
+.search-expanded-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+}
+
+.search-expanded-input::placeholder {
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.search-expanded-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.search-filter-btn {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.search-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+    transform: scale(1.06);
+}
+
+.search-filter-btn.active {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+}
+
+.nav-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.nav-text-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.86rem;
+    font-weight: 500;
+    padding: 0.35rem 0.25rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-text-btn:hover {
+    color: var(--nav-accent);
+}
+
+.nav-cta {
+    padding: 0.56rem 1.25rem;
+    font-size: 0.84rem;
+}
+
+.mobile-toggle {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+@media (max-width: 960px) {
+    .nav-inner {
+        grid-template-columns: auto auto auto;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .nav-links {
+        display: none;
+        position: fixed;
+        top: 76px;
+        left: 1.25rem;
+        right: 1.25rem;
+        padding: 1rem 1.25rem;
+        border-radius: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+        background: var(--nav-mobile-bg);
+        border: 1px solid var(--nav-mobile-border);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    .nav-links.open {
+        display: flex;
+    }
+
+    .mobile-toggle {
+        display: inline-flex;
+    }
+
+    .search-expanded.open {
+        position: fixed;
+        top: 18px;
+        left: 1.25rem;
+        right: 1.25rem;
+        width: auto;
+        transform: none;
+    }
+
+    .search-trigger:hover {
+        width: 34px;
+        padding: 0 9px;
+        gap: 0;
+    }
+
+    .search-trigger:hover .search-trigger-label {
+        opacity: 0;
+        max-width: 0;
+    }
+}

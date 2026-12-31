@@ -1,0 +1,149 @@
+@page "/login"
+@layout AuthLayout
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<div class="login-stage">
+    <!-- Subtle ambient palette layers -->
+    <div class="orb orb-one" aria-hidden="true"></div>
+    <div class="orb orb-two" aria-hidden="true"></div>
+    <div class="orb orb-three" aria-hidden="true"></div>
+    <div class="grid-veil" aria-hidden="true"></div>
+
+    <!-- Compact top brand mark -->
+    <div class="login-brand-bar">
+        <AppDevCoursework.Components.Shared.BrandMark Size="24" />
+        <span>Gradewell</span>
+    </div>
+
+    <section class="login-card @(_shakeError ? "shake" : "")" aria-label="Sign in">
+        <header class="card-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to manage assessments, grades, and academic records.</p>
+        </header>
+
+        <form class="login-form" @onsubmit="HandleLogin" @onsubmit:preventDefault="true">
+            <div class="field-group">
+                <label for="username">Username</label>
+                <div class="input-wrap">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
+                    </span>
+                    <input id="username"
+                           type="text"
+                           placeholder="Enter username"
+                           autocomplete="username"
+                           @bind="_username"
+                           @bind:event="oninput"
+                           @onfocus="ClearError" />
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="11" width="16" height="10" rx="2.5" />
+                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                        </svg>
+                    </span>
+                    <input id="password"
+                           type="@(_showPassword ? "text" : "password")"
+                           placeholder="Enter password"
+                           autocomplete="current-password"
+                           @bind="_password"
+                           @bind:event="oninput"
+                           @onfocus="ClearError" />
+                    <button type="button"
+                            class="toggle-pw"
+                            aria-label="@(_showPassword ? "Hide password" : "Show password")"
+                            @onclick="TogglePassword">
+                        @if (_showPassword)
+                        {
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.5 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94" />
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
+                                <line x1="1" y1="1" x2="23" y2="23" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8-10-8-10-8Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        }
+                    </button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="error-banner" role="alert">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <circle cx="12" cy="16" r="0.6" fill="currentColor" />
+                    </svg>
+                    <span>@_errorMessage</span>
+                </div>
+            }
+
+            <button type="submit" class="submit-btn">Sign in</button>
+        </form>
+    </section>
+</div>
+
+@code {
+    private string _username = string.Empty;
+    private string _password = string.Empty;
+    private string? _errorMessage;
+    private bool _showPassword;
+    private bool _shakeError;
+
+    protected override void OnInitialized()
+    {
+        if (Auth.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private void TogglePassword() => _showPassword = !_showPassword;
+
+    private void ClearError()
+    {
+        _errorMessage = null;
+        _shakeError = false;
+    }
+
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrWhiteSpace(_username) || string.IsNullOrEmpty(_password))
+        {
+            await TriggerError("Please enter both your username and password.");
+            return;
+        }
+
+        if (Auth.Login(_username, _password))
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        await TriggerError("Invalid username or password.");
+    }
+
+    private async Task TriggerError(string message)
+    {
+        _errorMessage = message;
+        _shakeError = false;
+        StateHasChanged();
+        await Task.Yield();
+        _shakeError = true;
+    }
+}

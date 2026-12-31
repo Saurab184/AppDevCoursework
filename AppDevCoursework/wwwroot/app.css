@@ -1,0 +1,475 @@
+:root,
+:root[data-theme="light"] {
+    /* Soft Lavender & Peach Palette (Default) */
+    --pal-deep: #8179A8;
+    --pal-mid: #9B91B8;
+    --pal-lilac: #B7A9C9;
+    --pal-pale: #D0BFD2;
+    --pal-blush: #E5D2D1;
+    --pal-peach: #F0DCCB;
+
+    /* Derived neutrals */
+    --ink-dark: #1E1A2E;
+    --ink-deep: #2B2540;
+    --ink-muted: #5A5273;
+
+    /* Semantic surfaces */
+    --shell-bg: #1F1B33;
+    --nav-bg: linear-gradient(180deg, rgba(24, 20, 38, 0.56) 0%, rgba(24, 20, 38, 0.12) 78%, rgba(24, 20, 38, 0) 100%);
+    --nav-accent: #F0DCCB;
+    --nav-mobile-bg: rgba(30, 26, 46, 0.92);
+    --nav-mobile-border: rgba(255, 255, 255, 0.16);
+
+    /* Primary & secondary pill buttons */
+    --cta-bg: #F0DCCB;
+    --cta-hover: #F6E7DA;
+    --cta-ink: #1E1A2E;
+    --cta-shadow: 0 4px 16px rgba(30, 26, 46, 0.18);
+    --cta-hover-shadow: 0 8px 24px rgba(240, 220, 203, 0.34);
+
+    /* Glass button */
+    --glass-btn-bg: rgba(255, 255, 255, 0.1);
+    --glass-btn-hover: rgba(255, 255, 255, 0.18);
+    --glass-btn-border: rgba(255, 255, 255, 0.24);
+    --glass-btn-hover-border: rgba(240, 220, 203, 0.45);
+    --glass-btn-ink: rgba(255, 255, 255, 0.94);
+
+    /* Auth / Login surface tokens */
+    --auth-bg:
+        radial-gradient(circle at 15% 18%, rgba(240, 220, 203, 0.92) 0%, rgba(240, 220, 203, 0) 44%),
+        radial-gradient(circle at 86% 12%, rgba(229, 210, 209, 0.85) 0%, rgba(229, 210, 209, 0) 48%),
+        radial-gradient(circle at 82% 84%, rgba(129, 121, 168, 0.92) 0%, rgba(129, 121, 168, 0) 52%),
+        radial-gradient(circle at 12% 86%, rgba(155, 145, 184, 0.9) 0%, rgba(155, 145, 184, 0) 48%),
+        linear-gradient(135deg, #F0DCCB 0%, #E5D2D1 22%, #D0BFD2 44%, #B7A9C9 66%, #9B91B8 84%, #8179A8 100%);
+    --auth-orb-1: rgba(240, 220, 203, 0.72);
+    --auth-orb-2: rgba(129, 121, 168, 0.62);
+    --auth-orb-3: rgba(229, 210, 209, 0.55);
+    --auth-grid: rgba(255, 255, 255, 0.14);
+    --auth-brand-ink: #2B2540;
+    --auth-card-bg: rgba(255, 255, 255, 0.68);
+    --auth-card-border: rgba(255, 255, 255, 0.82);
+    --auth-card-shadow: 0 24px 64px rgba(43, 37, 64, 0.16), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+    --auth-badge-bg: rgba(129, 121, 168, 0.12);
+    --auth-badge-border: rgba(129, 121, 168, 0.22);
+    --auth-badge-ink: #5D5584;
+    --auth-badge-dot: #8179A8;
+    --auth-badge-glow: rgba(129, 121, 168, 0.22);
+    --auth-title: #1E1A2E;
+    --auth-subtitle: #5A5273;
+    --auth-label: #3D3556;
+    --auth-icon: #8179A8;
+    --auth-input-bg: rgba(255, 255, 255, 0.84);
+    --auth-input-focus-bg: #FFFFFF;
+    --auth-input-border: rgba(129, 121, 168, 0.25);
+    --auth-input-focus-border: #8179A8;
+    --auth-input-focus-ring: rgba(129, 121, 168, 0.16);
+    --auth-input-ink: #1E1A2E;
+    --auth-input-placeholder: #9A92B0;
+    --auth-pw-btn: #7D749A;
+    --auth-pw-btn-hover: #1E1A2E;
+    --auth-pw-btn-hover-bg: rgba(129, 121, 168, 0.1);
+    --auth-error-bg: rgba(196, 86, 102, 0.1);
+    --auth-error-border: rgba(196, 86, 102, 0.28);
+    --auth-error-ink: #8E2C3B;
+    --auth-submit-bg: linear-gradient(135deg, #8179A8 0%, #6E6598 100%);
+    --auth-submit-shadow: 0 10px 26px rgba(129, 121, 168, 0.38);
+    --auth-submit-hover-shadow: 0 14px 32px rgba(129, 121, 168, 0.46);
+    --auth-divider: rgba(129, 121, 168, 0.16);
+    --auth-chip-bg: rgba(240, 220, 203, 0.48);
+    --auth-chip-hover-bg: rgba(240, 220, 203, 0.78);
+    --auth-chip-border: rgba(129, 121, 168, 0.22);
+    --auth-chip-label: #5A5273;
+    --auth-chip-value-bg: rgba(255, 255, 255, 0.72);
+    --auth-chip-value-ink: #2B2540;
+    --auth-footnote: rgba(255, 255, 255, 0.85);
+
+    /* Theme toggle on login (floating on light gradient) */
+    --toggle-login-bg: rgba(255, 255, 255, 0.52);
+    --toggle-login-border: rgba(255, 255, 255, 0.76);
+    --toggle-login-ink: #2B2540;
+    --toggle-login-hover: rgba(255, 255, 255, 0.78);
+
+    /* Hero tokens */
+    --hero-base: #1F1B33;
+    --hero-backdrop:
+        radial-gradient(ellipse 68% 60% at 58% 48%, rgba(240, 220, 203, 0.36) 0%, rgba(229, 210, 209, 0.22) 32%, rgba(155, 145, 184, 0.16) 58%, transparent 82%),
+        radial-gradient(ellipse 80% 70% at 18% 82%, rgba(129, 121, 168, 0.72) 0%, transparent 66%),
+        radial-gradient(ellipse 65% 58% at 88% 18%, rgba(183, 169, 201, 0.42) 0%, transparent 68%),
+        linear-gradient(155deg, #211C36 0%, #312A4E 38%, #514878 68%, #26203B 100%);
+    --hero-glow-1: radial-gradient(circle, rgba(240, 220, 203, 0.56) 0%, rgba(229, 210, 209, 0.28) 45%, transparent 74%);
+    --hero-glow-2: radial-gradient(circle, rgba(129, 121, 168, 0.65) 0%, rgba(155, 145, 184, 0.22) 56%, transparent 78%);
+    --hero-glow-3: radial-gradient(circle, rgba(208, 191, 210, 0.42) 0%, transparent 72%);
+    --hero-arc-border: rgba(255, 255, 255, 0.14);
+    --hero-arc-inner-border: rgba(240, 220, 203, 0.24);
+    --hero-arc-fill: radial-gradient(circle, rgba(240, 220, 203, 0.08) 0%, rgba(183, 169, 201, 0.04) 45%, transparent 70%);
+    --hero-kicker: rgba(240, 220, 203, 0.92);
+    --hero-subtitle: rgba(229, 210, 209, 0.88);
+    --hero-display: rgba(255, 255, 255, 0.95);
+
+    /* Overview strip */
+    --overview-bg: #F9F5F2;
+    --overview-border: rgba(129, 121, 168, 0.16);
+    --overview-card-bg: #FFFFFF;
+    --overview-card-border: rgba(129, 121, 168, 0.18);
+    --overview-card-hover-border: rgba(129, 121, 168, 0.4);
+    --overview-card-shadow: 0 12px 32px rgba(43, 37, 64, 0.05);
+    --overview-card-hover-shadow: 0 18px 40px rgba(43, 37, 64, 0.1);
+    --overview-badge-bg: rgba(208, 191, 210, 0.34);
+    --overview-badge-ink: #8179A8;
+    --overview-ink: #1E1A2E;
+    --overview-muted: #5A5273;
+
+    /* Placeholder modules */
+    --placeholder-bg:
+        radial-gradient(ellipse 64% 56% at 54% 46%, rgba(240, 220, 203, 0.28) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 65% at 15% 84%, rgba(129, 121, 168, 0.56) 0%, transparent 66%),
+        linear-gradient(155deg, #211C36 0%, #312A4E 50%, #26203B 100%);
+    --placeholder-card-bg: rgba(255, 255, 255, 0.08);
+    --placeholder-card-border: rgba(255, 255, 255, 0.16);
+    --placeholder-pill-bg: rgba(240, 220, 203, 0.16);
+    --placeholder-pill-border: rgba(240, 220, 203, 0.34);
+    --placeholder-pill-ink: #F0DCCB;
+    --placeholder-muted: rgba(229, 210, 209, 0.88);
+
+    /* Workspace / Students page tokens (Light) */
+    --ws-bg:
+        radial-gradient(ellipse 68% 48% at 12% 0%, rgba(240, 220, 203, 0.45) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 44% at 92% 10%, rgba(208, 191, 210, 0.5) 0%, transparent 60%),
+        linear-gradient(180deg, #2B2540 0px, #2B2540 76px, #F6F1EE 76px, #F9F5F2 100%);
+    --ws-ink: #1E1A2E;
+    --ws-muted: #5A5273;
+    --ws-surface: #FFFFFF;
+    --ws-surface-soft: rgba(240, 220, 203, 0.28);
+    --ws-border: rgba(129, 121, 168, 0.2);
+    --ws-border-strong: rgba(129, 121, 168, 0.44);
+    --ws-row-hover: rgba(208, 191, 210, 0.2);
+    --ws-row-selected: rgba(129, 121, 168, 0.14);
+    --ws-accent: #8179A8;
+    --ws-accent-soft: rgba(129, 121, 168, 0.14);
+    --ws-accent-ink: #574F7E;
+    --ws-shadow: 0 12px 34px rgba(43, 37, 64, 0.08);
+    --ws-input-bg: #FFFFFF;
+    --ws-modal-bg: rgba(255, 255, 255, 0.96);
+    --ws-modal-header-bg: rgba(249, 245, 242, 0.92);
+    --ws-btn-sec-bg: #FFFFFF;
+    --ws-btn-sec-ink: #2B2540;
+    --ws-btn-sec-border: rgba(129, 121, 168, 0.3);
+    --ws-danger-bg: rgba(196, 86, 102, 0.1);
+    --ws-danger-border: rgba(196, 86, 102, 0.28);
+    --ws-danger-ink: #8E2C3B;
+    --ws-pass-bg: rgba(46, 158, 107, 0.12);
+    --ws-pass-ink: #1D6E49;
+    --ws-fail-bg: rgba(196, 86, 102, 0.12);
+    --ws-fail-ink: #992F41;
+
+    /* Typography */
+    --font-sans: 'Segoe UI Variable', 'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --maui-status-bar-safe-area-background: #2B2540;
+}
+
+:root[data-theme="dark"] {
+    /* Deep Purple Palette (Dark Theme) */
+    --pal-deep: #2A1B5E;
+    --pal-mid: #4B2D8A;
+    --pal-lilac: #7A3FD1;
+    --pal-pale: #B794F4;
+    --pal-blush: #E6D8FF;
+    --pal-peach: #3A3F52;
+
+    /* Semantic surfaces */
+    --shell-bg: #140E29;
+    --nav-bg: linear-gradient(180deg, rgba(20, 14, 41, 0.72) 0%, rgba(20, 14, 41, 0.18) 78%, rgba(20, 14, 41, 0) 100%);
+    --nav-accent: #B794F4;
+    --nav-mobile-bg: rgba(26, 17, 56, 0.96);
+    --nav-mobile-border: rgba(183, 148, 244, 0.25);
+
+    /* Primary pill button matches #7A3FD1 CTA from reference */
+    --cta-bg: #7A3FD1;
+    --cta-hover: #8D55E0;
+    --cta-ink: #FFFFFF;
+    --cta-shadow: 0 4px 18px rgba(122, 63, 209, 0.42);
+    --cta-hover-shadow: 0 8px 28px rgba(122, 63, 209, 0.58);
+
+    /* Glass button */
+    --glass-btn-bg: rgba(58, 63, 82, 0.38);
+    --glass-btn-hover: rgba(75, 45, 138, 0.5);
+    --glass-btn-border: rgba(183, 148, 244, 0.32);
+    --glass-btn-hover-border: rgba(230, 216, 255, 0.55);
+    --glass-btn-ink: #E6D8FF;
+
+    /* Auth / Login surface tokens */
+    --auth-bg:
+        radial-gradient(circle at 14% 16%, rgba(122, 63, 209, 0.45) 0%, rgba(122, 63, 209, 0) 46%),
+        radial-gradient(circle at 86% 18%, rgba(183, 148, 244, 0.28) 0%, rgba(183, 148, 244, 0) 44%),
+        radial-gradient(circle at 82% 84%, rgba(75, 45, 138, 0.72) 0%, rgba(75, 45, 138, 0) 52%),
+        radial-gradient(circle at 12% 84%, rgba(58, 63, 82, 0.55) 0%, rgba(58, 63, 82, 0) 48%),
+        linear-gradient(140deg, #130D29 0%, #2A1B5E 48%, #1C1242 78%, #110B24 100%);
+    --auth-orb-1: rgba(122, 63, 209, 0.58);
+    --auth-orb-2: rgba(75, 45, 138, 0.65);
+    --auth-orb-3: rgba(183, 148, 244, 0.34);
+    --auth-grid: rgba(183, 148, 244, 0.08);
+    --auth-brand-ink: #E6D8FF;
+    --auth-card-bg: rgba(42, 27, 94, 0.64);
+    --auth-card-border: rgba(183, 148, 244, 0.26);
+    --auth-card-shadow: 0 28px 72px rgba(8, 4, 20, 0.6), 0 1px 0 rgba(230, 216, 255, 0.14) inset;
+    --auth-badge-bg: rgba(122, 63, 209, 0.22);
+    --auth-badge-border: rgba(183, 148, 244, 0.34);
+    --auth-badge-ink: #E6D8FF;
+    --auth-badge-dot: #B794F4;
+    --auth-badge-glow: rgba(183, 148, 244, 0.28);
+    --auth-title: #FFFFFF;
+    --auth-subtitle: #C5B4E8;
+    --auth-label: #E6D8FF;
+    --auth-icon: #B794F4;
+    --auth-input-bg: rgba(20, 14, 41, 0.62);
+    --auth-input-focus-bg: rgba(20, 14, 41, 0.85);
+    --auth-input-border: rgba(183, 148, 244, 0.24);
+    --auth-input-focus-border: #7A3FD1;
+    --auth-input-focus-ring: rgba(122, 63, 209, 0.32);
+    --auth-input-ink: #F3ECFF;
+    --auth-input-placeholder: #8D7DB5;
+    --auth-pw-btn: #B794F4;
+    --auth-pw-btn-hover: #FFFFFF;
+    --auth-pw-btn-hover-bg: rgba(122, 63, 209, 0.24);
+    --auth-error-bg: rgba(235, 87, 118, 0.16);
+    --auth-error-border: rgba(235, 87, 118, 0.4);
+    --auth-error-ink: #FFB3C3;
+    --auth-submit-bg: linear-gradient(135deg, #7A3FD1 0%, #4B2D8A 100%);
+    --auth-submit-shadow: 0 10px 28px rgba(122, 63, 209, 0.46);
+    --auth-submit-hover-shadow: 0 14px 36px rgba(122, 63, 209, 0.62);
+    --auth-divider: rgba(183, 148, 244, 0.18);
+    --auth-chip-bg: rgba(58, 63, 82, 0.55);
+    --auth-chip-hover-bg: rgba(75, 45, 138, 0.72);
+    --auth-chip-border: rgba(183, 148, 244, 0.28);
+    --auth-chip-label: #C9B9EE;
+    --auth-chip-value-bg: rgba(42, 27, 94, 0.85);
+    --auth-chip-value-ink: #E6D8FF;
+    --auth-footnote: rgba(230, 216, 255, 0.68);
+
+    /* Theme toggle on login (floating on dark purple gradient) */
+    --toggle-login-bg: rgba(58, 63, 82, 0.52);
+    --toggle-login-border: rgba(183, 148, 244, 0.34);
+    --toggle-login-ink: #E6D8FF;
+    --toggle-login-hover: rgba(75, 45, 138, 0.68);
+
+    /* Hero tokens */
+    --hero-base: #140E29;
+    --hero-backdrop:
+        radial-gradient(ellipse 68% 60% at 62% 48%, rgba(122, 63, 209, 0.52) 0%, rgba(75, 45, 138, 0.34) 36%, rgba(42, 27, 94, 0.2) 64%, transparent 84%),
+        radial-gradient(ellipse 75% 68% at 14% 84%, rgba(75, 45, 138, 0.66) 0%, transparent 66%),
+        radial-gradient(ellipse 58% 54% at 88% 14%, rgba(183, 148, 244, 0.26) 0%, transparent 64%),
+        linear-gradient(155deg, #100B22 0%, #1E1344 40%, #2A1B5E 72%, #140E29 100%);
+    --hero-glow-1: radial-gradient(circle, rgba(122, 63, 209, 0.6) 0%, rgba(183, 148, 244, 0.24) 44%, transparent 74%);
+    --hero-glow-2: radial-gradient(circle, rgba(75, 45, 138, 0.68) 0%, rgba(58, 63, 82, 0.24) 56%, transparent 78%);
+    --hero-glow-3: radial-gradient(circle, rgba(183, 148, 244, 0.32) 0%, transparent 72%);
+    --hero-arc-border: rgba(183, 148, 244, 0.18);
+    --hero-arc-inner-border: rgba(230, 216, 255, 0.26);
+    --hero-arc-fill: radial-gradient(circle, rgba(122, 63, 209, 0.14) 0%, rgba(75, 45, 138, 0.06) 45%, transparent 70%);
+    --hero-kicker: #B794F4;
+    --hero-subtitle: rgba(230, 216, 255, 0.8);
+    --hero-display: #E6D8FF;
+
+    /* Overview strip */
+    --overview-bg: #171130;
+    --overview-border: rgba(183, 148, 244, 0.18);
+    --overview-card-bg: rgba(42, 27, 94, 0.56);
+    --overview-card-border: rgba(183, 148, 244, 0.2);
+    --overview-card-hover-border: rgba(183, 148, 244, 0.52);
+    --overview-card-shadow: 0 14px 36px rgba(6, 3, 18, 0.42);
+    --overview-card-hover-shadow: 0 20px 44px rgba(122, 63, 209, 0.24);
+    --overview-badge-bg: rgba(122, 63, 209, 0.26);
+    --overview-badge-ink: #B794F4;
+    --overview-ink: #E6D8FF;
+    --overview-muted: #B6A7DA;
+
+    /* Placeholder modules */
+    --placeholder-bg:
+        radial-gradient(ellipse 64% 56% at 54% 46%, rgba(122, 63, 209, 0.34) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 65% at 15% 84%, rgba(75, 45, 138, 0.58) 0%, transparent 66%),
+        linear-gradient(155deg, #100B22 0%, #2A1B5E 52%, #140E29 100%);
+    --placeholder-card-bg: rgba(42, 27, 94, 0.58);
+    --placeholder-card-border: rgba(183, 148, 244, 0.24);
+    --placeholder-pill-bg: rgba(122, 63, 209, 0.24);
+    --placeholder-pill-border: rgba(183, 148, 244, 0.42);
+    --placeholder-pill-ink: #E6D8FF;
+    --placeholder-muted: #C5B4E8;
+
+    /* Workspace / Students page tokens (Dark Purple) */
+    --ws-bg:
+        radial-gradient(ellipse 68% 48% at 18% 0%, rgba(122, 63, 209, 0.28) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 44% at 88% 12%, rgba(75, 45, 138, 0.38) 0%, transparent 60%),
+        linear-gradient(180deg, #140E29 0%, #1B123B 45%, #140E29 100%);
+    --ws-ink: #F3ECFF;
+    --ws-muted: #B6A7DA;
+    --ws-surface: rgba(42, 27, 94, 0.56);
+    --ws-surface-soft: rgba(58, 63, 82, 0.42);
+    --ws-border: rgba(183, 148, 244, 0.2);
+    --ws-border-strong: rgba(183, 148, 244, 0.48);
+    --ws-row-hover: rgba(122, 63, 209, 0.14);
+    --ws-row-selected: rgba(122, 63, 209, 0.26);
+    --ws-accent: #7A3FD1;
+    --ws-accent-soft: rgba(122, 63, 209, 0.26);
+    --ws-accent-ink: #E6D8FF;
+    --ws-shadow: 0 18px 42px rgba(6, 3, 18, 0.44);
+    --ws-input-bg: rgba(20, 14, 41, 0.72);
+    --ws-modal-bg: rgba(26, 17, 56, 0.96);
+    --ws-modal-header-bg: rgba(42, 27, 94, 0.72);
+    --ws-btn-sec-bg: rgba(58, 63, 82, 0.52);
+    --ws-btn-sec-ink: #E6D8FF;
+    --ws-btn-sec-border: rgba(183, 148, 244, 0.32);
+    --ws-danger-bg: rgba(235, 87, 118, 0.16);
+    --ws-danger-border: rgba(235, 87, 118, 0.38);
+    --ws-danger-ink: #FFB3C3;
+    --ws-pass-bg: rgba(68, 209, 143, 0.16);
+    --ws-pass-ink: #7DF0BA;
+    --ws-fail-bg: rgba(235, 87, 118, 0.18);
+    --ws-fail-ink: #FFB3C3;
+
+    --maui-status-bar-safe-area-background: #2A1B5E;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--shell-bg);
+    color: var(--ink-dark);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+h1:focus {
+    outline: none;
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    bottom: 0;
+    box-shadow: 0 -4px 16px rgba(30, 26, 46, 0.14);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.75rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+    font-size: 0.9rem;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 1rem;
+    top: 0.75rem;
+}
+
+.status-bar-safe-area {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: env(safe-area-inset-top, 0px);
+    background-color: var(--maui-status-bar-safe-area-background, transparent);
+    width: 100%;
+    z-index: 100;
+}
+
+@keyframes floatSlow {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(18px, -16px, 0) scale(1.04);
+    }
+}
+
+@keyframes floatReverse {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-20px, 14px, 0) scale(1.05);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+.pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    white-space: nowrap;
+}
+
+.pill-btn:active {
+    transform: translateY(1px) scale(0.985);
+}
+
+.pill-btn-peach {
+    background-color: var(--cta-bg);
+    color: var(--cta-ink);
+    box-shadow: var(--cta-shadow);
+}
+
+.pill-btn-peach:hover {
+    background-color: var(--cta-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--cta-hover-shadow);
+}
+
+.pill-btn-glass {
+    background-color: var(--glass-btn-bg);
+    color: var(--glass-btn-ink);
+    border-color: var(--glass-btn-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.pill-btn-glass:hover {
+    background-color: var(--glass-btn-hover);
+    border-color: var(--glass-btn-hover-border);
+    transform: translateY(-1px);
+}
